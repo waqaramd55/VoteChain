@@ -38,9 +38,8 @@ Traditional voting systems face problems like vote manipulation, duplicate votin
 |---|---|
 | Frontend | React 19, TypeScript, Tailwind CSS v4, Recharts, Lucide Icons |
 | Backend | Core Java 17, built-in `com.sun.net.httpserver` (no framework) |
-| Database | SQL Server (local dev) / MySQL (Railway deployment) |
+| Database | SQL Server (local dev) / MySQL |
 | Crypto | SHA-256 for password hashing and blockchain block hashing |
-| Deployment | Docker (multi-stage), Railway |
 
 ---
 
