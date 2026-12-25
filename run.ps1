@@ -18,6 +18,12 @@ if (-not (Test-Path $JarPath)) {
     exit 1
 }
 
+if (-not $env:DB_PASSWORD) {
+    Write-Host "`n[ERROR] DB_PASSWORD is not set. In this window, run:" -ForegroundColor Red
+    Write-Host "        `$env:DB_PASSWORD = 'your-database-password'`n" -ForegroundColor Yellow
+    exit 1
+}
+
 Write-Host "`n  Starting VoteChain backend (SQL Server - Windows Auth)..." -ForegroundColor Cyan
 Write-Host "  API : http://localhost:8080" -ForegroundColor Green
 Write-Host "  UI  : http://localhost:5173  (run 'cd ui; npm run dev' in another terminal)`n" -ForegroundColor Green

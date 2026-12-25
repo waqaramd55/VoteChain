@@ -21,7 +21,7 @@ public class Main {
         } catch (Exception e) {
             System.err.println("\n[ERROR] Cannot connect to database: " + e.getMessage());
             System.err.println("  Make sure MySQL is running and schema.sql has been imported.");
-            System.err.println("  Update DatabaseManager.java with your credentials.");
+            System.err.println("  Check DB_PASSWORD and the other DB_ environment variables.");
             return;
         }
 

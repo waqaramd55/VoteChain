@@ -20,7 +20,7 @@ public class DatabaseManager {
     // ── Shared config (overridden by environment variables on Railway) ──────
     private static final String DATABASE = System.getenv().getOrDefault("DB_NAME",     "voting_system");
     private static final String USERNAME = System.getenv().getOrDefault("DB_USER",     "sa");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD", "VoteChain@123");
+    private static final String PASSWORD = System.getenv().get("DB_PASSWORD"); // no default: never commit a password
 
     // ── SQL Server specific (local dev) ────────────────────────────────────
     private static final String SQLSERVER_HOST = System.getenv().getOrDefault("DB_HOST", "localhost\\SQLEXPRESS03");
@@ -32,6 +32,9 @@ public class DatabaseManager {
     private Connection connection;
 
     public void connect() throws SQLException {
+        if (PASSWORD == null || PASSWORD.isEmpty()) {
+            throw new SQLException("DB_PASSWORD is not set. Set it to your database password and start again (see README).");
+        }
         if ("mysql".equalsIgnoreCase(DB_TYPE)) {
             connectMySQL();
         } else {

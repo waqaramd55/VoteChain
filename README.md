@@ -94,6 +94,19 @@ VotingSystem.java/
 └── Dockerfile          ← Multi-stage Docker build for Railway
 ```
 
+## Database Password
+
+The database password is read from the `DB_PASSWORD` environment variable and is never stored in the code. Set it in the same PowerShell window before you start the server:
+
+```powershell
+$env:DB_PASSWORD = "your-database-password"
+.\run.ps1
+```
+
+On Railway, set `DB_PASSWORD` in the service's variables.
+
+---
+
 ## License
 
 This project was developed for academic purposes as part of an Object-Oriented Programming course assignment.
