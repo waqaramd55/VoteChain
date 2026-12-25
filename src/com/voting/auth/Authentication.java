@@ -66,7 +66,7 @@ public class Authentication {
 
     /**
      * Registers a new voter using a transaction.
-     * SQL Server: uses OUTPUT INSERTED.id to get the generated identity value.
+     * Reads the new user's ID with getGeneratedKeys(), which works on SQL Server and MySQL.
      */
     public boolean registerVoter(String username, String password, String fullName,
                                   String email, String nationalId, String dateOfBirth) {
@@ -83,16 +83,16 @@ public class Authentication {
             conn = db.getConnection();
             conn.setAutoCommit(false);
 
-            // OUTPUT INSERTED.id is the SQL Server way to get the identity after INSERT
             String userSql = "INSERT INTO users (username, password_hash, full_name, email, role) " +
-                             "OUTPUT INSERTED.id VALUES (?, ?, ?, ?, 'VOTER')";
+                             "VALUES (?, ?, ?, ?, 'VOTER')";
             int userId;
-            try (PreparedStatement ps = conn.prepareStatement(userSql)) {
+            try (PreparedStatement ps = conn.prepareStatement(userSql, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, username.trim());
                 ps.setString(2, hash);
                 ps.setString(3, fullName.trim());
                 ps.setString(4, email.trim().toLowerCase());
-                ResultSet rs = ps.executeQuery();
+                ps.executeUpdate();
+                ResultSet rs = ps.getGeneratedKeys();
                 if (!rs.next()) throw new SQLException("Failed to get generated user ID");
                 userId = rs.getInt(1);
             }
@@ -109,8 +109,8 @@ public class Authentication {
             return true;
 
         } catch (SQLException e) {
-            // SQL Server error 2627 = unique constraint violation
-            if (e.getErrorCode() == 2627 || e.getErrorCode() == 2601) {
+            // Duplicate value: 2627/2601 on SQL Server, 1062 on MySQL
+            if (e.getErrorCode() == 2627 || e.getErrorCode() == 2601 || e.getErrorCode() == 1062) {
                 System.out.println("  Registration failed: duplicate username, email, or national ID.");
             } else {
                 System.err.println("Registration error: " + e.getMessage());
